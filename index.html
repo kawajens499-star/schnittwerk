@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Schnittwerk</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#121716"><link rel="apple-touch-icon" href="icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>html,body{height:100%;margin:0;background:#121716;color:#f1f3ef;font:18px/1.4 system-ui,sans-serif}body{display:grid;place-content:center;padding:0 24px;text-align:center}h1{font-size:44px;margin:0}#b{width:min(320px,80vw);height:8px;border-radius:4px;background:#ffffff26;overflow:hidden;margin:auto}#b i{display:block;height:100%;width:0;background:#e8743b}</style></head><body><h1>Schnittwerk</h1><p id="t" role="status">Einen Moment</p><div id="b" hidden><i></i></div>
+<script>(async () => {
+  const t = document.querySelector('#t'), b = document.querySelector('#b'), V = 'schnittwerk-aac96ddd16', G = 12069664, k = (location.hash.match(/^#([\w-]{22})$/) || [])[1];
+  if (!k) { t.textContent = 'Diese Seite ist privat. Öffne sie über den Link, den du bekommen hast.'; return; }
+  try {
+    if (!('serviceWorker' in navigator)) throw Error('Bitte in Safari oder Chrome öffnen, nicht im privaten Modus.');
+    await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); });
+    b.hidden = false; t.textContent = 'Wird einmalig geladen'; const r = await fetch('daten.bin?' + V); if (!r.ok) throw Error('Das Laden hat nicht geklappt. Bitte versuch es noch einmal.');
+    const S = r.body.getReader(), d = new Uint8Array(G); let n = 0; for (; ;) { const { done, value } = await S.read(); if (done) break; if (n + value.length > G) throw Error('Gerade kommt eine neue Fassung. Bitte lade die Seite in einer Minute neu.'); d.set(value, n); n += value.length; b.firstChild.style.width = n / G * 100 + '%'; }
+    const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+    let a; try { a = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.subarray(0, 12) }, key, d.subarray(12)); } catch { throw Error('Der Link stimmt nicht, oder es kommt gerade eine neue Fassung. Bitte versuch es in einer Minute noch einmal.'); }
+    const L = new DataView(a).getUint32(0, true), K = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, L))), c = await caches.open(V);
+    for (const [f, m, o, l] of K) await c.put(new URL(f, location.href.split('#')[0]).href, new Response(new Uint8Array(a, 4 + L + o, l), { headers: { 'content-type': m } }));
+    await c.put('fertig', new Response('1')); for (const x of await caches.keys()) if (x.startsWith('schnittwerk-') && x !== V) await caches.delete(x); location.reload();
+  } catch (e) { t.textContent = e.message; b.hidden = true; }
+})()</script></body></html>
