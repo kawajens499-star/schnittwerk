@@ -1,5 +1,5 @@
 // Spielt aus dem Speicher des Geräts. Eine neue Fassung löst die alte erst ab, wenn sie ganz geladen ist.
-const V = 'schnittwerk-fc8d6a8c12';
+const V = 'schnittwerk-5a90f9f86e';
 addEventListener('install', () => skipWaiting());
 addEventListener('activate', e => e.waitUntil(clients.claim()));
 addEventListener('fetch', e => {
